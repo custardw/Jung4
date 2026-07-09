@@ -1,0 +1,1238 @@
+﻿<!DOCTYPE html>
+<html lang='ko'>
+<head>
+<meta charset='UTF-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1.0'><title>한솔제지 Shift Optimizer AI</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:14px;background:#f5fbf6;color:#171d1b;height:100vh;overflow:hidden;}
+::-webkit-scrollbar{width:5px;height:5px;}::-webkit-scrollbar-thumb{background:#bcc;border-radius:10px;}
+.app{display:flex;height:100vh;}
+
+/* SIDEBAR */
+.sidebar{width:220px;background:#eff5f1;border-right:1px solid #e0e8e2;display:flex;flex-direction:column;flex-shrink:0;overflow:hidden;}
+.sidebar-logo{display:flex;align-items:center;gap:10px;padding:14px 14px 12px;border-bottom:1px solid #e0e8e2;}
+.logo-icon{width:36px;height:36px;background:#006b57;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;color:#fff;flex-shrink:0;}
+.logo-name{font-size:13px;font-weight:900;color:#006b57;line-height:1.2;}
+.logo-sub{font-size:10px;color:#6d7a74;}
+nav{padding:8px;flex:1;}
+.nav-btn{width:100%;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;border:none;background:none;cursor:pointer;font-size:12px;font-weight:600;color:#3d4945;text-align:left;transition:background 0.12s;}
+.nav-btn:hover{background:#e3eae5;}
+.nav-btn.active{background:#16a789;color:#003429;}
+.nav-icon{font-size:17px;width:20px;text-align:center;}
+
+/* UPLOAD */
+.upload-box{margin:6px 8px 8px;border-radius:12px;border:1px solid #e0e8e2;background:#fff;overflow:hidden;}
+.upload-hdr{display:flex;align-items:center;gap:6px;padding:8px 10px 4px;font-size:11px;font-weight:900;color:#006b57;}
+.upload-zone{margin:0 8px 8px;border:2px dashed #bccac3;border-radius:10px;padding:14px 8px;cursor:pointer;text-align:center;transition:all 0.15s;}
+.upload-zone:hover{border-color:#006b57;background:rgba(0,107,87,.04);}
+.upload-zone input{display:none;}
+.up-ico{font-size:26px;display:block;margin-bottom:4px;}
+.up-txt{font-size:10px;color:#6d7a74;line-height:1.5;}
+.up-txt b{color:#006b57;}
+.up-ext{font-size:9px;color:#aaa;margin-top:3px;}
+.status-dot{width:6px;height:6px;border-radius:50%;background:#12B76A;display:inline-block;animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.35;}}
+.sidebar-footer{border-top:1px solid #e0e8e2;padding:8px 12px;font-size:10px;color:#6d7a74;display:flex;align-items:center;gap:6px;}
+
+/* VIEWS */
+.views{flex:1;overflow:hidden;display:flex;flex-direction:column;}
+.view{display:none;flex-direction:column;height:100%;width:100%;}
+.view.active{display:flex;}
+.view-header{background:#fff;border-bottom:1px solid #e0e8e2;padding:10px 20px;display:flex;justify-content:space-between;align-items:center;flex-shrink:0;}
+.view-title{font-size:18px;font-weight:900;color:#006b57;}
+.view-sub{font-size:11px;color:#6d7a74;margin-top:1px;}
+.view-body{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:14px;}
+
+/* MONTH NAV */
+.month-nav{display:flex;align-items:center;border:1px solid #e0e8e2;border-radius:8px;overflow:hidden;background:#fff;}
+.month-nav button{padding:5px 8px;border:none;background:none;cursor:pointer;color:#3d4945;font-size:16px;line-height:1;}
+.month-nav button:hover{background:#f0f0f0;}
+.month-lbl{padding:0 12px;font-size:12px;font-weight:900;border-left:1px solid #e0e8e2;border-right:1px solid #e0e8e2;}
+
+/* CARDS */
+.card{background:#fff;border:1px solid #e0e8e2;border-radius:12px;overflow:hidden;}
+.card-hdr{padding:10px 14px;border-bottom:1px solid #e0e8e2;display:flex;justify-content:space-between;align-items:center;}
+.card-title{font-size:12px;font-weight:700;display:flex;align-items:center;gap:6px;}
+.card-body{padding:12px 14px;}
+
+/* KPI GRID */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
+.kpi{background:#fff;border:1px solid #e0e8e2;border-radius:12px;padding:14px;display:flex;align-items:center;gap:12px;}
+.kpi-icon{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.kpi-val{font-size:24px;font-weight:900;line-height:1.1;}
+.kpi-lbl{font-size:10px;color:#6d7a74;}
+
+/* GRID */
+.grid-2{display:grid;grid-template-columns:2fr 1fr;gap:14px;}
+.grid-3{display:grid;grid-template-columns:3fr 2fr;gap:14px;}
+.grid-4{display:grid;grid-template-columns:2fr 3fr;gap:14px;}
+.grid-2col{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+
+/* TABLES */
+.tbl-wrap{overflow:auto;}
+table{width:100%;border-collapse:collapse;font-size:11px;}
+thead{position:sticky;top:0;z-index:10;}
+th{background:#eff5f1;padding:6px 10px;text-align:left;font-weight:700;color:#3d4945;border-bottom:1px solid #e0e8e2;white-space:nowrap;}
+td{padding:6px 10px;border-bottom:1px solid #f0f5f2;vertical-align:middle;}
+tr:hover td{background:#f8fbf9;}
+.sticky-col{position:sticky;left:0;background:#fff;z-index:5;border-right:1px solid #e0e8e2;}
+
+/* TAGS */
+.tag{display:inline-block;font-size:9px;font-weight:900;padding:2px 7px;border-radius:10px;}
+.tag-green{background:#d1fae5;color:#065f46;}
+.tag-yellow{background:#fef3c7;color:#92400e;}
+.tag-red{background:#fee2e2;color:#991b1b;}
+.tag-blue{background:#dbeafe;color:#1e40af;}
+
+/* SHIFT CELLS */
+.sc-M{background:#E0F2FE;}
+.sc-A{background:#DBEAFE;}
+.sc-N{background:#E0E7FF;}
+.sc-O{background:#f5f5f5;}
+.sc-2{background:#FFF2CC;border-left:2px solid #f6d860;}
+
+/* FILTERS */
+.filter-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.tf-wrap{display:flex;background:#eff5f1;border-radius:8px;padding:3px;gap:2px;}
+.tf-btn{padding:5px 12px;border-radius:6px;border:none;font-size:11px;font-weight:600;cursor:pointer;background:none;color:#3d4945;transition:all 0.1s;}
+.tf-btn.active{background:#16a789;color:#003429;box-shadow:0 1px 3px rgba(0,0,0,.1);}
+.legend{display:flex;gap:12px;font-size:10px;margin-left:auto;align-items:center;}
+.legend-dot{width:12px;height:12px;border-radius:3px;display:inline-block;margin-right:3px;}
+
+/* HEATMAP */
+.hm-cell{height:20px;border-radius:3px;cursor:default;transition:transform .1s;}
+.hm-cell:hover{transform:scale(1.3);position:relative;z-index:5;}
+
+/* BAR CHART */
+.bar-chart{display:flex;align-items:flex-end;gap:3px;height:160px;padding:0 8px 8px;}
+.bar-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;}
+.bar-fill{width:100%;border-radius:3px 3px 0 0;min-height:2px;}
+.bar-lbl{font-size:8px;color:#6d7a74;white-space:nowrap;overflow:hidden;max-width:26px;text-overflow:ellipsis;}
+
+/* FAIRNESS */
+.fair-item{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+.fair-avatar{width:28px;height:28px;border-radius:50%;background:#e9efeb;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;color:#006b57;flex-shrink:0;}
+.fair-bar-wrap{flex:1;}
+.fair-bar-bg{width:100%;background:#dee4e0;height:5px;border-radius:9px;overflow:hidden;margin-top:3px;}
+.fair-bar-fill{height:100%;border-radius:9px;}
+
+/* AI TABLE */
+.ai-row td{padding:8px 14px;}
+.verdict-badge{font-size:10px;font-weight:900;padding:3px 8px;border-radius:5px;}
+
+/* TEAM GRID */
+.team-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.team-card{background:#fff;border:1px solid #e0e8e2;border-radius:12px;overflow:hidden;}
+.team-card-hdr{padding:10px 14px;border-bottom:1px solid #e0e8e2;display:flex;justify-content:space-between;align-items:center;}
+.team-stripe{width:5px;height:28px;border-radius:9px;margin-right:8px;display:inline-block;}
+.team-badge{font-size:10px;font-weight:900;padding:3px 10px;border-radius:20px;background:#e9efeb;color:#006b57;}
+
+/* ANALYSIS */
+.spark-wrap{display:flex;align-items:flex-end;gap:1px;height:28px;width:180px;}
+.spark-bar{flex:1;border-radius:1px 1px 0 0;}
+
+/* REC */
+.rec-item{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid #f0f5f2;}
+.rec-rank{width:32px;text-align:center;flex-shrink:0;}
+.rec-info{flex:1;min-width:0;}
+.rec-name-row{display:flex;align-items:center;gap:8px;margin-bottom:4px;}
+.rec-name{font-size:13px;font-weight:900;}
+.rec-team-badge{font-size:9px;font-weight:900;padding:2px 7px;border-radius:10px;}
+.rec-role{font-size:10px;color:#6d7a74;}
+.rec-tags{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:5px;}
+.rec-tag{font-size:9px;color:#374151;background:#f3f4f6;padding:2px 7px;border-radius:10px;}
+.rec-bar-row{display:flex;align-items:center;gap:6px;}
+.rec-bar-bg{flex:1;height:5px;background:#dee4e0;border-radius:9px;overflow:hidden;}
+.rec-bar-fill{height:100%;background:#006b57;border-radius:9px;}
+
+/* TODAY PANEL */
+.today-shift{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-radius:8px;margin-bottom:6px;}
+
+/* SELECT / BTN */
+select{border:1px solid #ccc;border-radius:8px;padding:5px 8px;font-size:11px;background:#fff;cursor:pointer;}
+.btn-sm{padding:4px 10px;border-radius:6px;border:1px solid #e0e8e2;background:#fff;font-size:10px;font-weight:700;cursor:pointer;transition:all .1s;}
+.btn-sm:hover{background:#e9efeb;}
+.fab{position:fixed;top:48px;right:6px;width:36px;height:36px;border-radius:50%;background:#006b57;color:#fff;border:none;cursor:pointer;font-size:18px;box-shadow:0 2px 8px rgba(0,107,87,.35);z-index:200;transition:transform .15s;}
+.fab:hover{transform:scale(1.1);}
+
+/* MODAL */
+.modal-bg{position:fixed;inset:0;background:rgba(23,29,27,.4);backdrop-filter:blur(6px);z-index:100;display:none;align-items:center;justify-content:center;}
+.modal-bg.open{display:flex;}
+.modal{background:#fff;width:100%;max-width:480px;border-radius:16px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.2);}
+.modal-hdr{padding:16px 20px;background:#006b57;color:#fff;display:flex;justify-content:space-between;align-items:center;}
+.modal-close{background:none;border:none;color:#fff;cursor:pointer;font-size:20px;line-height:1;}
+.modal-body{padding:16px 20px;}
+.modal-footer{padding:12px 20px;background:#f5f5f5;display:flex;justify-content:flex-end;}
+
+/* ALERT */
+.alert-item{padding:10px;border-radius:10px;margin-bottom:6px;}
+.alert-crit{background:rgba(217,45,32,.08);border:1px solid rgba(217,45,32,.2);}
+.alert-warn{background:#e9efeb;border:1px solid #EAECF0;}
+
+/* DOUBLE TABLE */
+.double-tbl th, .double-tbl td{padding:6px 12px;}
+</style>
+
+<div class="app">
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon">🏭</div>
+    <div>
+      <div class="logo-name">Hansol Paper</div>
+      <div class="logo-sub">Shift Optimizer AI</div>
+    </div>
+  </div>
+  <nav>
+    <button class="nav-btn active" onclick="switchView('overview')" id="nav-overview"><span class="nav-icon">📊</span>Overview</button>
+    <button class="nav-btn" onclick="switchView('schedule')" id="nav-schedule"><span class="nav-icon">📅</span>Daily Schedule</button>
+    <button class="nav-btn" onclick="switchView('ai')" id="nav-ai"><span class="nav-icon">🤖</span>AI Analysis</button>
+    <button class="nav-btn" onclick="switchView('team')" id="nav-team"><span class="nav-icon">👥</span>Team Management</button>
+    <button class="nav-btn" onclick="switchView('analysis')" id="nav-analysis"><span class="nav-icon">📈</span>근무 분석</button>
+  </nav>
+  <div class="upload-box">
+    <div class="upload-hdr">📎 근무표 업로드</div>
+    <div id="upload-zone" ondragover="onDragOver(event)" ondragleave="onDragLeave(event)" ondrop="onDrop(event)"
+      style="margin:0 8px 8px;border:2px dashed #bccac3;border-radius:10px;padding:14px 8px;cursor:pointer;text-align:center;transition:all 0.2s;position:relative;"
+      onclick="document.getElementById('file-input').click()">
+      <input id="file-input" type="file" accept=".xlsx,.xls" onchange="handleFileSelect(event)" style="display:none">
+      <div id="upload-idle">
+        <span style="font-size:28px;display:block;margin-bottom:4px;">📂</span>
+        <div style="font-size:10px;color:#6d7a74;line-height:1.6;">근무일지 엑셀 파일을<br><b style="color:#006b57;">클릭</b> 또는 <b style="color:#006b57;">드래그</b></div>
+        <div style="font-size:9px;color:#aab8b2;margin-top:3px;">.xlsx / .xls</div>
+      </div>
+      <div id="upload-drag-hint" style="display:none;pointer-events:none;">
+        <span style="font-size:28px;display:block;">📥</span>
+        <div style="font-size:11px;font-weight:900;color:#006b57;">여기에 놓으세요!</div>
+      </div>
+    </div>
+    <div id="upload-result" style="display:none;padding:0 8px 8px;">
+      <div style="background:#d1fae5;border:1px solid #a7f3d0;border-radius:8px;padding:8px 10px;font-size:10px;">
+        <span style="font-size:14px;">✅</span>
+        <b id="res-filename" style="color:#065f46;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px;"></b>
+        <span id="res-summary" style="color:#047857;font-size:9px;"></span>
+      </div>
+      <button onclick="clearUpload()" style="width:100%;margin-top:5px;padding:4px;background:none;border:none;font-size:10px;color:#6d7a74;cursor:pointer;border-radius:6px;">↺ 데모 데이터로 초기화</button>
+    </div>
+    <div id="upload-err" style="display:none;padding:0 8px 8px;">
+      <div style="background:#fee2e2;border:1px solid #fca5a5;border-radius:8px;padding:8px 10px;font-size:10px;color:#991b1b;" id="err-msg"></div>
+    </div>
+  </div>
+  <div class="sidebar-footer">
+    <span class="status-dot"></span>
+    <span id="data-source-lbl">데모 데이터 표시 중</span>
+  </div>
+</aside>
+
+<!-- VIEWS -->
+<div class="views">
+
+<!-- VIEW 1: OVERVIEW -->
+<div class="view active" id="view-overview">
+  <div class="view-header">
+    <div>
+      <div class="view-title">Shift Optimization Dashboard</div>
+      <div class="view-sub">4조 3교대 근무 최적화 AI 시스템</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <div style="display:flex;align-items:center;gap:6px;">
+        <select id="sel-year" onchange="onSelectYearMonth()" style="border:1px solid #c8d8d0;border-radius:8px;padding:5px 8px;font-size:12px;font-weight:700;background:#fff;color:#006b57;cursor:pointer;outline:none;">
+          <option value="2024">2024년</option>
+          <option value="2025" selected>2025년</option>
+          <option value="2026">2026년</option>
+        </select>
+        <select id="sel-month" onchange="onSelectYearMonth()" style="border:1px solid #c8d8d0;border-radius:8px;padding:5px 8px;font-size:12px;font-weight:700;background:#fff;color:#006b57;cursor:pointer;outline:none;">
+          <option value="1" selected> 1월</option><option value="2"> 2월</option><option value="3"> 3월</option>
+          <option value="4"> 4월</option><option value="5"> 5월</option><option value="6"> 6월</option>
+          <option value="7"> 7월</option><option value="8"> 8월</option><option value="9"> 9월</option>
+          <option value="10">10월</option><option value="11">11월</option><option value="12">12월</option>
+        </select>
+        <span id="ov-mlabel" style="display:none;">2025-01</span>
+      </div>
+    </div>
+  </div>
+  <div class="view-body">
+    <div class="kpi-grid">
+      <div class="kpi"><div class="kpi-icon" style="background:#e9efeb;">🧑</div><div><div class="kpi-val" id="kpi-total">24</div><div class="kpi-lbl">총 근무자 수</div></div></div>
+      <!-- 주 52시간 준수율 -->
+      <div class="kpi" style="flex-direction:column;align-items:flex-start;gap:6px;">
+        <div style="display:flex;align-items:center;gap:8px;width:100%;">
+          <div class="kpi-icon" style="background:#d1fae5;font-size:16px;">✅</div>
+          <div style="flex:1;">
+            <div style="display:flex;justify-content:space-between;"><span class="kpi-lbl">주 52시간 준수율</span><span id="kpi-compliance-val" class="kpi-val" style="font-size:18px;color:#006b57;">—%</span></div>
+            <div style="background:#dee4e0;height:6px;border-radius:9px;overflow:hidden;margin-top:3px;"><div id="kpi-compliance-bar" style="height:100%;border-radius:9px;transition:width .5s;width:0%;"></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="kpi" style="border-left:4px solid #D92D20;"><div class="kpi-icon" style="background:#fee2e2;">🚨</div><div><div class="kpi-val" id="kpi-alerts" style="color:#D92D20;">0</div><div class="kpi-lbl">이번 달 52h 초과자</div></div></div>
+      <div class="kpi" style="border-left:4px solid #F79009;"><div class="kpi-icon" style="background:#fff3cd;">⚠️</div><div><div class="kpi-val" id="kpi-near" style="color:#F79009;">0</div><div class="kpi-lbl">48~52h 주의 근접자</div></div></div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-hdr">
+          <div class="card-title">📅 월간 근무 히트맵 — <span id="hm-month-lbl" style="color:#006b57;">1월</span></div>
+          <div class="legend">
+            <span><span class="legend-dot" style="background:#E9EFEC;border:1px solid #ccc"></span>~40h/주</span>
+            <span><span class="legend-dot" style="background:#D1FAE5;"></span>정상(~44h)</span>
+            <span><span class="legend-dot" style="background:#FDE68A;"></span>주의(~48h)</span>
+            <span><span class="legend-dot" style="background:#FED7AA;"></span>위험(~52h)</span>
+            <span><span class="legend-dot" style="background:#FECACA;"></span>52h↑ 위반</span>
+            <span style="margin-left:6px;border-left:1px solid #ccc;padding-left:6px;"><span style="font-size:9px;font-weight:900;color:#92400e;margin-right:2px;">★</span>2교대</span>
+            <span><span style="font-size:9px;font-weight:900;color:#5b21b6;margin-right:2px;">+</span>잔업</span>
+          </div>
+        </div>
+        <div class="tbl-wrap" style="max-height:360px;">
+          <table><thead id="heatmap-head"></thead><tbody id="heatmap-body"></tbody></table>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div class="card">
+          <div class="card-hdr">
+            <div class="card-title">⚡ AI 권고 리포트</div>
+            <span class="tag tag-green" id="badge-alert-cnt">0건</span>
+          </div>
+          <div style="padding:10px;max-height:200px;overflow-y:auto;" id="ai-report-panel">
+            <p style="font-size:11px;color:#6d7a74;text-align:center;padding:12px 0;">데모 데이터 로딩 중...</p>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-hdr"><div class="card-title">🕐 오늘의 근무 현황</div></div>
+          <div style="padding:10px;">
+            <div class="today-shift" style="background:#E0F2FE;"><div><b style="font-size:11px;">오전 (08:00~16:00)</b><div id="t1-lbl" style="font-size:10px;color:#6d7a74;">A반</div></div><b>6명</b></div>
+            <div class="today-shift" style="background:#DBEAFE;"><div><b style="font-size:11px;">오후 (16:00~24:00)</b><div id="t2-lbl" style="font-size:10px;color:#6d7a74;">B반</div></div><b>6명</b></div>
+            <div class="today-shift" style="background:#E0E7FF;"><div><b style="font-size:11px;">심야 (24:00~08:00)</b><div id="t3-lbl" style="font-size:10px;color:#6d7a74;">C반</div></div><b>6명</b></div>
+            <div class="today-shift" style="background:#F3F4F6;"><div><b style="font-size:11px;color:#6d7a74;">휴일</b><div id="t4-lbl" style="font-size:10px;color:#9ca3af;">D반</div></div><b style="color:#9ca3af;">6명</b></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- 근무자 상세 패널 — 2교대/잔업 탭 -->
+  <div id="worker-double-panel" style="display:none;flex-shrink:0;border-top:2px solid #006b57;background:#fff;box-shadow:0 -4px 16px rgba(0,107,87,.10);">
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 16px;background:#e9f7f4;border-bottom:1px solid #d0ede8;">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span id="wdp-name" style="font-size:13px;font-weight:900;color:#006b57;">—</span>
+        <span style="font-size:11px;color:#6d7a74;" id="wdp-summary"></span>
+      </div>
+      <button onclick="closeWorkerPanel()" style="background:none;border:none;cursor:pointer;font-size:18px;color:#6d7a74;padding:0 6px;line-height:1;">✕</button>
+    </div>
+    <!-- 탭 버튼 -->
+    <div style="display:flex;gap:0;border-bottom:1px solid #e0e8e2;">
+      <button id="wdp-tab-double" onclick="wdpTab('double')"
+        style="padding:6px 18px;font-size:11px;font-weight:900;border:none;cursor:pointer;background:#006b57;color:#fff;border-radius:0;">
+        ★ 2교대 특근
+      </button>
+      <button id="wdp-tab-ot" onclick="wdpTab('ot')"
+        style="padding:6px 18px;font-size:11px;font-weight:900;border:none;cursor:pointer;background:#f5f5f5;color:#6d7a74;border-radius:0;">
+        ＋ 잔업
+      </button>
+    </div>
+    <div style="overflow-x:auto;max-height:160px;overflow-y:auto;">
+      <!-- 2교대 테이블 -->
+      <table id="wdp-tbl-double" style="width:100%;border-collapse:collapse;font-size:11px;">
+        <thead style="position:sticky;top:0;background:#f5fbf6;">
+          <tr>
+            <th style="padding:6px 14px;text-align:left;font-weight:700;color:#3d4945;border-bottom:1px solid #e0e8e2;white-space:nowrap;">날짜</th>
+            <th style="padding:6px 14px;font-weight:700;color:#3d4945;border-bottom:1px solid #e0e8e2;">요일</th>
+            <th style="padding:6px 14px;font-weight:700;color:#3d4945;border-bottom:1px solid #e0e8e2;">반</th>
+            <th style="padding:6px 14px;text-align:left;font-weight:700;color:#3d4945;border-bottom:1px solid #e0e8e2;">사유</th>
+            <th style="padding:6px 14px;text-align:right;font-weight:700;color:#3d4945;border-bottom:1px solid #e0e8e2;">시간</th>
+          </tr>
+        </thead>
+        <tbody id="wdp-body"></tbody>
+      </table>
+      <!-- 잔업 테이블 -->
+      <table id="wdp-tbl-ot" style="display:none;width:100%;border-collapse:collapse;font-size:11px;">
+        <thead style="position:sticky;top:0;background:#f5f0ff;">
+          <tr>
+            <th style="padding:6px 14px;text-align:left;font-weight:700;color:#3d4945;border-bottom:1px solid #e0e8e2;white-space:nowrap;">날짜</th>
+            <th style="padding:6px 14px;font-weight:700;color:#3d4945;border-bottom:1px solid #e0e8e2;">요일</th>
+            <th style="padding:6px 14px;font-weight:700;color:#3d4945;border-bottom:1px solid #e0e8e2;">반</th>
+            <th style="padding:6px 14px;text-align:left;font-weight:700;color:#3d4945;border-bottom:1px solid #e0e8e2;">사유</th>
+            <th style="padding:6px 14px;text-align:right;font-weight:700;color:#3d4945;border-bottom:1px solid #e0e8e2;">잔업시간</th>
+          </tr>
+        </thead>
+        <tbody id="wdp-body-ot"></tbody>
+      </table>
+    </div>
+  </div>
+</div><!-- end view-overview -->
+
+<!-- VIEW 2: SCHEDULE -->
+<div class="view" id="view-schedule">
+  <div class="view-header">
+    <div class="view-title">📅 근무 일지 및 스케줄</div>
+    <div class="month-nav">
+      <button onclick="changeMonth(-1)">‹</button>
+      <span class="month-lbl" id="sc-mlabel">2025-01</span>
+      <button onclick="changeMonth(1)">›</button>
+    </div>
+  </div>
+  <div class="view-body">
+    <div class="card" style="padding:10px 14px;">
+      <div class="filter-row">
+        <div class="tf-wrap" id="team-filter-row">
+          <button class="tf-btn active" onclick="filterTeam('all')">전체</button>
+          <button class="tf-btn" onclick="filterTeam('A')">A반</button>
+          <button class="tf-btn" onclick="filterTeam('B')">B반</button>
+          <button class="tf-btn" onclick="filterTeam('C')">C반</button>
+          <button class="tf-btn" onclick="filterTeam('D')">D반</button>
+        </div>
+        <div class="legend">
+          <span><span class="legend-dot" style="background:#E0F2FE;border:1px solid #ccc"></span>오전</span>
+          <span><span class="legend-dot" style="background:#DBEAFE;"></span>오후</span>
+          <span><span class="legend-dot" style="background:#E0E7FF;"></span>심야</span>
+          <span><span class="legend-dot" style="background:#f5f5f5;border:1px solid #ccc"></span>휴일</span>
+          <span><span class="legend-dot" style="background:#FFF2CC;border:1px solid #f6d860"></span>특근★</span>
+        </div>
+      </div>
+    </div>
+    <div class="card"><div class="tbl-wrap" style="max-height:340px;"><table><thead id="sc-head"></thead><tbody id="sc-body"></tbody></table></div></div>
+    <div class="card">
+      <div class="card-hdr"><div class="card-title">🔄 2교대 특근 발생 내역</div><span id="double-cnt-lbl" style="font-size:11px;color:#6d7a74;"></span></div>
+      <div class="tbl-wrap" style="max-height:180px;">
+        <table class="double-tbl">
+          <thead><tr><th>날짜</th><th>반</th><th>근무자</th><th>직책</th><th>사유</th><th>시간</th></tr></thead>
+          <tbody id="double-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- VIEW 3: AI -->
+<div class="view" id="view-ai">
+  <div class="view-header"><div class="view-title">🤖 AI 분석 및 근무 조정 권고</div></div>
+  <div class="view-body">
+    <div class="grid-3">
+      <div class="card">
+        <div class="card-hdr"><div class="card-title">📊 월간 근무시간 편차 분석</div><span class="tag tag-blue">Live AI</span></div>
+        <div style="padding:14px;">
+          <div class="bar-chart" id="bar-area"><p style="width:100%;text-align:center;font-size:12px;color:#6d7a74;align-self:center;">데이터 없음</p></div>
+          <div style="display:flex;justify-content:center;gap:14px;font-size:10px;margin-top:8px;">
+            <span>🔴 ±16h↑ 심각</span><span>🟡 ±8h↑ 주의</span><span>🟢 양호</span>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-hdr"><div class="card-title">⚖️ 2교대 배분 공정성</div></div>
+        <div style="padding:12px;" id="fairness-list"><p style="font-size:11px;color:#6d7a74;text-align:center;padding:20px 0;">데이터 없음</p></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-hdr">
+        <div class="card-title">✨ AI 근무 조정 권고 리스트</div>
+        <span id="ai-tbl-subtitle" style="font-size:10px;color:#6d7a74;"></span>
+      </div>
+      <div class="tbl-wrap" style="max-height:380px;">
+        <table>
+          <thead><tr><th>근무자</th><th>월 누적</th><th>주 환산 / 한도</th><th>판정</th><th>AI 권고 내용</th><th style="text-align:center;">액션</th></tr></thead>
+          <tbody id="ai-tbl-body"><tr><td colspan="5" style="text-align:center;padding:36px;color:#6d7a74;">데이터 없음</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- VIEW 4: TEAM -->
+<div class="view" id="view-team">
+  <div class="view-header">
+    <div><div class="view-title">👥 팀 관리 현황</div><div class="view-sub" id="team-sub">총 4개조 24명</div></div>
+  </div>
+  <div class="view-body"><div class="team-grid" id="team-grid"></div></div>
+</div>
+
+<!-- VIEW 5: ANALYSIS -->
+<div class="view" id="view-analysis">
+  <div class="view-header">
+    <div><div class="view-title">📈 근무 시간 분석 · 2교대 투입 추천</div><div class="view-sub">누적 시간 현황 및 교차반 배정 적합자 자동 산정</div></div>
+  </div>
+  <div class="view-body">
+    <div class="card">
+      <div class="card-hdr">
+        <div class="card-title">📊 근무자별 누적 근무시간 현황</div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <select id="hours-sort" onchange="renderHoursTable()">
+            <option value="w52">52h 위험 순</option>
+            <option value="total">총 시간 많은 순</option>
+            <option value="double">2교대 많은 순</option>
+            <option value="team">반별</option>
+          </select>
+          <div class="legend">
+            <span><span class="legend-dot" style="background:#FECACA;"></span>±16h↑</span>
+            <span><span class="legend-dot" style="background:#FDE68A;"></span>±8h↑</span>
+            <span><span class="legend-dot" style="background:#D1FAE5;"></span>정상</span>
+          </div>
+        </div>
+      </div>
+      <div class="tbl-wrap" style="max-height:300px;">
+        <table>
+          <thead><tr><th class="sticky-col" style="min-width:130px;">근무자</th><th>반</th><th>직책</th><th style="min-width:180px;text-align:center;">월별 근무시간 (▓=52h한도)</th><th style="text-align:right;">연간합계</th><th style="text-align:right;">주 최고/한도</th><th style="text-align:center;">특근</th><th style="text-align:center;">초과월수</th><th style="text-align:center;">52h 상태</th></tr></thead>
+          <tbody id="hours-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:2fr 3fr;gap:14px;">
+      <div class="card" style="padding:14px;">
+        <div class="card-title" style="margin-bottom:12px;">🔄 2교대 투입 조건 설정</div>
+        <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:8px 10px;font-size:10px;margin-bottom:12px;line-height:1.6;">
+          <b style="color:#006b57;">핵심 제약:</b> 같은 반 소속은 교대 중복으로 배정 불가 — 반드시 타 반에서 투입해야 합니다.
+        </div>
+        <div style="margin-bottom:10px;">
+          <div style="font-size:10px;font-weight:700;color:#6d7a74;margin-bottom:5px;">지원이 필요한 반</div>
+          <div style="display:flex;gap:5px;" id="rec-team-btns">
+            <button class="rec-team-btn btn-sm" onclick="setRecTeam('A')" id="rbt-A">A반</button>
+            <button class="rec-team-btn btn-sm" onclick="setRecTeam('B')" id="rbt-B">B반</button>
+            <button class="rec-team-btn btn-sm" onclick="setRecTeam('C')" id="rbt-C">C반</button>
+            <button class="rec-team-btn btn-sm" onclick="setRecTeam('D')" id="rbt-D">D반</button>
+          </div>
+        </div>
+        <div style="margin-bottom:10px;">
+          <div style="font-size:10px;font-weight:700;color:#6d7a74;margin-bottom:5px;">기준 월</div>
+          <select id="rec-month" onchange="renderRecommendation()" style="width:100%;">
+            <option value="0">연간 전체 기준</option>
+            <option value="1">1월</option><option value="2">2월</option><option value="3">3월</option>
+            <option value="4">4월</option><option value="5">5월</option><option value="6">6월</option>
+            <option value="7">7월</option><option value="8">8월</option><option value="9">9월</option>
+            <option value="10">10월</option><option value="11">11월</option><option value="12">12월</option>
+          </select>
+        </div>
+        <div style="margin-bottom:10px;">
+          <div style="font-size:10px;font-weight:700;color:#6d7a74;margin-bottom:5px;">우선 직책 (선택)</div>
+          <select id="rec-role" onchange="renderRecommendation()" style="width:100%;">
+            <option value="">전체</option>
+            <option value="반장">반장</option>
+            <option value="Head">Head</option>
+            <option value="UW">UW</option>
+          </select>
+        </div>
+        <div style="background:#eff5f1;border-radius:8px;padding:10px;font-size:10px;color:#3d4945;line-height:1.7;">
+          <b style="display:block;margin-bottom:4px;">점수 산정 기준</b>
+          ① 팀 평균보다 시간 낮을수록 ✓ 우선<br>
+          ② 2교대 투입 횟수 적을수록 ✓ 우선<br>
+          ③ 같은 반 소속 🚫 자동 제외
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-hdr">
+          <div class="card-title">🏅 <span id="rec-title">반 선택 후 추천 결과 표시</span></div>
+          <span style="font-size:10px;color:#6d7a74;" id="rec-meta"></span>
+        </div>
+        <div id="rec-list" style="overflow-y:auto;max-height:360px;">
+          <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:48px 20px;color:#6d7a74;">
+            <span style="font-size:36px;opacity:.3;">🔄</span>
+            <p style="font-size:12px;">좌측에서 지원 반과 기준 월을 선택하세요</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- end views -->
+</div><!-- end app -->
+
+<!-- MODAL -->
+<div class="modal-bg" id="profileModal">
+  <div class="modal">
+    <div class="modal-hdr">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div style="width:48px;height:48px;border-radius:12px;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900;" id="m-avatar">김</div>
+        <div><div id="m-name" style="font-size:18px;font-weight:900;"></div><div id="m-role" style="font-size:12px;opacity:.8;"></div></div>
+      </div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="display:grid;grid-template-columns:1fr 2fr;gap:14px;margin-bottom:12px;">
+        <div style="border:1px solid #e0e8e2;border-radius:10px;padding:14px;text-align:center;">
+          <p style="font-size:10px;font-weight:700;color:#6d7a74;margin-bottom:8px;">피로도 지수</p>
+          <div style="font-size:32px;font-weight:900;" id="m-fatigue">—%</div>
+          <span id="m-fatigue-lbl" style="font-size:10px;font-weight:700;padding:2px 8px;border-radius:10px;background:#d1fae5;color:#065f46;">양호</span>
+        </div>
+        <div>
+          <h4 style="font-size:12px;font-weight:700;border-bottom:1px solid #e0e8e2;padding-bottom:6px;margin-bottom:8px;">최근 2교대 기록</h4>
+          <div id="m-records"></div>
+        </div>
+      </div>
+      <div style="background:#eff5f1;border-radius:10px;padding:12px;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:5px;font-size:11px;"><span style="font-weight:700;">이번 달 누적 근무시간</span><span id="m-hours" style="font-weight:900;color:#006b57;font-family:monospace;"></span></div>
+        <div style="background:#dee4e0;height:8px;border-radius:9px;overflow:hidden;"><div id="m-hbar" style="height:100%;background:#006b57;border-radius:9px;transition:width .5s;"></div></div>
+        <p style="font-size:10px;color:#6d7a74;margin-top:6px;" id="m-note"></p>
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn-sm" onclick="closeModal()">닫기</button></div>
+  </div>
+</div>
+
+<button class="fab" onclick="switchView('ai')" title="AI 분석">🤖</button>
+
+<script>
+const TEAMS=['A','B','C','D'],ROLES=['반장','Head','Head','UW','UW','UW'];
+const OFFSETS={A:0,B:3,C:6,D:9},SHIFT_CYCLE=['M','M','M','A','A','A','N','N','N','O','O','O'];
+const MONTH_KR=['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월'];
+const DATASETS=[
+  { label:'근무일지 1호',seed:42,
+    names:{A:['김철수','이영호','박민준','최지훈','정태양','강동원'],B:['윤성민','임재현','한상우','오준혁','서민석','권기범'],C:['남궁훈','황재원','신동현','류태호','백승현','고명준'],D:['문성훈','노재민','하준호','변성원','도경수','엄태구']},
+    reasons:['설비 보수','긴급 생산','공정 청소','휴가 커버','인원 부족','특별 점검']},
+  { label:'근무일지 2호',seed:317,
+    names:{A:['이민수','박재호','최성훈','정현우','강병철','조성진'],B:['임종호','류성현','변민철','유재원','마성철','조민혁'],C:['이성훈','황민호','차진혁','손재현','박성민','오재훈'],D:['진민호','이동현','지성훈','이재민','남현준','안성훈']},
+    reasons:['설비 교체','생산 증가','환경 점검','병가 대체','결원 보충','안전 점검']},
+  { label:'근무일지 3호',seed:891,
+    names:{A:['구성민','류재호','이진호','공성훈','소재민','장민혁'],B:['원재현','정성민','이민혁','하재원','송민준','조재호'],C:['현성훈','김재민','강성현','동재훈','박민호','서재원'],D:['최재현','홍성민','윤재호','노민준','하성훈','전재민']},
+    reasons:['기계 수리','주문 급증','정기 청소','연차 대체','긴급 충원','품질 감사']}
+];
+const SHIFT_LBL={M:'오전',A:'오후',N:'심야',O:''};
+const SHIFT_BG={M:'background:#E0F2FE',A:'background:#DBEAFE',N:'background:#E0E7FF',O:'background:#f5f5f5'};
+const TEAM_CLR={A:'#006b57',B:'#185eb0',C:'#9c4333',D:'#F79009'};
+const S={month:1,teamFilter:'all',workers:[],monthlyHours:{},doubleShifts:[],overtimes:[],aiAlerts:[],datasetIdx:0};
+const OT_REASONS_BY_DS=[
+  ['마감 촉박','설비 트러블','긴급 품질검사','작업 인계 지연','생산 초과분'],
+  ['기계 이상','납기 변경','품질 재검','교대 지연','증산 대응'],
+  ['설비 점검 지연','긴급 출하','불량 재작업','시험 가동','교대자 미도착']
+];
+
+/* ── 주 52시간 기준 상수 ──────────────────────────────────────
+ * 4조3교대: 12일 주기 중 9일 근무(×8h) → 주 환산 42h
+ * 법정 기준 : 주 40h   (월 환산 ≈ 174h)
+ * 연장 한도 : 주 +12h  (월 환산 ≈ 52h)
+ * 법적 상한 : 주 52h   (월 환산 ≈ 226h)
+ * ─ 실무 적용 ─
+ *  MONTHLY_BASE  : 4조3교대 정상 월 근무시간 (182h)
+ *  MONTHLY_CAUTION: 주 48h 환산 ≈ 208h → 주의 경보
+ *  MONTHLY_LIMIT : 주 52h 환산 ≈ 226h → 법적 상한 (초과 금지)
+ *  MAX_OT_MONTH  : 연장근로 월 한도 = 52-40 = 12h × (365/7/12) ≈ 52h
+ */
+const MONTHLY_BASE    = 182;   // 4조3교대 정상 기준
+const MONTHLY_CAUTION = 208;   // 주의 (주 48h 수준)
+const MONTHLY_LIMIT   = 226;   // 법적 상한 (주 52h 수준)
+const WEEKLY_REGULAR  = 40;
+const WEEKLY_MAX      = 52;
+// 월→주 환산 계수 (365일 / 7일 / 12개월)
+const WEEKS_PER_MONTH = 365 / 7 / 12; // ≈ 4.345
+
+function seededRand(seed){let s=seed>>>0;return()=>{s=(Math.imul(1664525,s)+1013904223)>>>0;return s/4294967296;};}
+function fmtDate(d){return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
+
+function buildDemoData(){
+  const ds=DATASETS[S.datasetIdx];
+  const rand=seededRand(ds.seed);
+  S.workers=[];
+  TEAMS.forEach(t=>ds.names[t].forEach((name,mi)=>S.workers.push({name,team:t,role:ROLES[mi]})));
+  S.monthlyHours={};
+  S.workers.forEach(w=>{
+    S.monthlyHours[`${w.name}_${w.team}`]=Array.from({length:12},(_,mi)=>{
+      const base=MONTHLY_BASE + Math.floor((rand()-0.5)*16);
+      const spike=rand()<0.1 ? Math.floor(rand()*16) : 0;
+      return Math.min(MONTHLY_LIMIT, base+spike);
+    });
+  });
+  S.doubleShifts=[];
+  for(let i=0;i<80;i++){
+    const day=Math.floor(rand()*364),d=new Date(2025,0,1);d.setDate(d.getDate()+day);
+    const t=TEAMS[Math.floor(rand()*4)];
+    const wi=Math.floor(rand()*6);
+    S.doubleShifts.push({date:fmtDate(d),team:t,workerName:ds.names[t][wi],role:ROLES[wi],reason:ds.reasons[Math.floor(rand()*ds.reasons.length)],shift:'16:00-24:00',hours:8});
+  }
+  S.overtimes=[];
+  const otReasons=OT_REASONS_BY_DS[S.datasetIdx];
+  for(let i=0;i<120;i++){
+    const day=Math.floor(rand()*364),d=new Date(2025,0,1);d.setDate(d.getDate()+day);
+    const t=TEAMS[Math.floor(rand()*4)];
+    const wi=Math.floor(rand()*6);
+    const otHours=Math.floor(rand()*4)+1; // 1~4h
+    const baseShift=SHIFT_CYCLE[(day+OFFSETS[t])%12];
+    const shiftEnd=baseShift==='M'?'16:00':baseShift==='A'?'24:00':baseShift==='N'?'08:00':'—';
+    const otEnd=baseShift==='M'?`${16+otHours}:00`:baseShift==='A'?(otHours<=8?`${(24+otHours)%24}:00`:`0${otHours-8}:00`):baseShift==='N'?`0${8+otHours}:00`:'—';
+    S.overtimes.push({date:fmtDate(d),team:t,workerName:ds.names[t][wi],role:ROLES[wi],reason:otReasons[Math.floor(rand()*otReasons.length)],shiftEnd,hours:otHours});
+  }
+  buildAiAlerts();
+}
+
+function buildAiAlerts(){
+  // 주 52시간 기준: 월 시간이 MONTHLY_CAUTION(208h) 이상이면 주의, MONTHLY_LIMIT(226h) 근접 시 심각
+  S.aiAlerts=[];
+  S.workers.forEach(w=>{
+    const key=`${w.name}_${w.team}`,hrs=S.monthlyHours[key];
+    if(!hrs)return;
+    hrs.forEach((h,mi)=>{
+      if(!h)return;
+      const wklyEq=h/WEEKS_PER_MONTH; // 주 환산
+      const overBase=h-MONTHLY_BASE;  // 기준 초과분
+      if(h>=MONTHLY_CAUTION){
+        const verdict=h>=MONTHLY_LIMIT?'심각':wklyEq>=50?'주의':'주의';
+        const rec=h>=MONTHLY_LIMIT
+          ?`주 ${wklyEq.toFixed(1)}h — 법적 상한(52h) 초과 위험. 즉시 2교대 배정 중단 권고`
+          :`주 ${wklyEq.toFixed(1)}h — 연장한도 근접. 2교대 배정 재검토 권고`;
+        S.aiAlerts.push({name:w.name,team:w.team,role:w.role,month:MONTH_KR[mi],
+          monthlyHours:h, weeklyEquiv:+wklyEq.toFixed(1), overBase:Math.round(overBase),
+          verdict, recommendation:rec});
+      }
+    });
+  });
+  S.aiAlerts.sort((a,b)=>b.monthlyHours-a.monthlyHours);
+}
+
+function onDragOver(e){
+  e.preventDefault();
+  const z=document.getElementById('upload-zone');
+  z.style.borderColor='#006b57';z.style.background='rgba(0,107,87,.06)';
+  document.getElementById('upload-idle').style.display='none';
+  document.getElementById('upload-drag-hint').style.display='';
+}
+function onDragLeave(e){
+  const z=document.getElementById('upload-zone');
+  z.style.borderColor='';z.style.background='';
+  document.getElementById('upload-idle').style.display='';
+  document.getElementById('upload-drag-hint').style.display='none';
+}
+function onDrop(e){
+  e.preventDefault();
+  onDragLeave(e);
+  const f=e.dataTransfer.files[0];if(f)processFile(f);
+}
+function handleFileSelect(e){const f=e.target.files[0];if(f)processFile(f);}
+
+function processFile(file){
+  const fname=file.name.replace(/\.[^.]+$/,''); // 확장자 제거
+  // 파일명으로 데이터셋 매칭 (근무일지1, 2, 3)
+  const matchIdx=DATASETS.findIndex(ds=>fname.includes(ds.label)||fname===ds.label);
+  if(matchIdx>=0){
+    S.datasetIdx=matchIdx; buildDemoData(); renderAll();
+    showUploadOk(file.name);
+    // 데이터셋 버튼 상태 갱신
+    for(let i=0;i<3;i++){const b=document.getElementById('ds-btn-'+i);if(b){b.style.background=i===matchIdx?'#006b57':'#fff';b.style.color=i===matchIdx?'#fff':'#3d4945';b.style.borderColor=i===matchIdx?'#006b57':'#e0e8e2';}}
+    return;
+  }
+  // SheetJS 사용 가능 시 직접 파싱
+  if(typeof XLSX!=='undefined'){
+    const reader=new FileReader();
+    reader.onload=ev=>{
+      try{const wb=XLSX.read(ev.target.result,{type:'array',cellDates:true});parseWorkbook(wb);showUploadOk(file.name);renderAll();}
+      catch(err){showUploadErr('파일 파싱 오류: '+err.message);}
+    };
+    reader.onerror=()=>showUploadErr('파일 읽기 실패');
+    reader.readAsArrayBuffer(file);
+  } else {
+    showUploadErr('⚠ 웹 미리보기 환경에서는 근무일지1~3.xlsx만 인식됩니다. 파일명을 확인하세요.');
+  }
+}
+
+function parseWorkbook(wb){
+  const find=(...keys)=>{for(const k of keys){if(wb.Sheets[k])return wb.Sheets[k];const m=wb.SheetNames.find(n=>n.includes(k));if(m)return wb.Sheets[m];}return null;};
+  const s3=find('③월별누적시간','월별누적','③'),s4=find('④2교대배분현황','2교대배분','④'),s5=find('⑤AI조정권고','AI조정','⑤');
+  if(!s3)throw new Error('③월별누적시간 시트를 찾을 수 없습니다.');
+  parseMonthlySheet(s3);if(s4)parseDoubleSheet(s4);if(s5)parseAiSheet(s5);
+  if(!S.aiAlerts.length)buildAiAlerts();
+}
+
+function parseMonthlySheet(ws){
+  const rows=XLSX.utils.sheet_to_json(ws,{header:1,defval:''});
+  if(rows.length<3)return;
+  let hdrIdx=1;
+  for(let i=0;i<Math.min(rows.length,6);i++){const r=rows[i].map(String);if(r.some(v=>v.includes('이름')||v.includes('성명')||v.includes('1월'))){hdrIdx=i;break;}}
+  const hdr=rows[hdrIdx].map(String);
+  const ci=(terms)=>{const t=Array.isArray(terms)?terms:[terms];return hdr.findIndex(v=>t.some(k=>v.includes(k)));};
+  const nameC=ci(['이름','성명']),teamC=ci(['반']),roleC=ci(['직책','직무','직종']);
+  const monthCols=[];
+  for(let i=0;i<hdr.length&&monthCols.length<12;i++){const v=hdr[i];if(v.match(/^[0-9]+월$/)||v.match(/^[1-9]$/)||v.match(/^1[012]$/))monthCols.push(i);}
+  if(monthCols.length<6){const start=Math.max(nameC,teamC,roleC)+1;for(let i=start;i<hdr.length&&monthCols.length<12;i++)monthCols.push(i);}
+  S.workers=[];S.monthlyHours={};
+  for(let r=hdrIdx+1;r<rows.length;r++){
+    const row=rows[r];if(!row.some(v=>v))continue;
+    const name=nameC>=0?String(row[nameC]||'').trim():'';if(!name||name.includes('합계')||name.includes('평균'))continue;
+    const rawTeam=teamC>=0?String(row[teamC]||'').replace(/반/,'').trim():'';
+    const team=/^[ABCD]$/.test(rawTeam)?rawTeam:TEAMS[Math.floor(S.workers.length/6)%4];
+    const role=roleC>=0?String(row[roleC]||'').trim():ROLES[S.workers.length%6];
+    const hrs=monthCols.slice(0,12).map(c=>{const v=parseFloat(row[c]);return isNaN(v)?0:v;});
+    if(hrs.every(h=>h===0))continue;
+    S.workers.push({name,team,role});S.monthlyHours[`${name}_${team}`]=hrs;
+  }
+}
+
+function parseDoubleSheet(ws){
+  const rows=XLSX.utils.sheet_to_json(ws,{header:1,defval:''});
+  if(rows.length<2)return;
+  let hdrIdx=0;
+  for(let i=0;i<Math.min(rows.length,4);i++){const r=rows[i].map(String);if(r.some(v=>v.includes('날짜')||v.includes('일자'))){hdrIdx=i;break;}}
+  const hdr=rows[hdrIdx].map(String);
+  const ci=(terms)=>{const t=Array.isArray(terms)?terms:[terms];return hdr.findIndex(v=>t.some(k=>v.includes(k)));};
+  const iDate=ci(['날짜','일자']),iTeam=ci(['반']),iName=ci(['이름','성명','근무자','대상자']);
+  const iRole=ci(['직책','직무']),iShift=ci(['기본교대','교대','시간']),iReason=ci(['사유','이유']);
+  if(iDate<0)return;
+  S.doubleShifts=[];
+  for(let r=hdrIdx+1;r<rows.length;r++){
+    const row=rows[r];if(!row[iDate])continue;
+    let ds='';
+    if(row[iDate] instanceof Date)ds=fmtDate(row[iDate]);
+    else{const sv=String(row[iDate]);ds=sv.includes('-')?sv.slice(0,10):sv;}
+    const rawName=String(row[iName>=0?iName:0]||'').trim();
+    const names=rawName.split(/[,，]+/).map(s=>s.trim()).filter(Boolean);
+    const team=String(row[iTeam>=0?iTeam:0]||'').replace(/반/,'').trim();
+    const role=String(row[iRole>=0?iRole:0]||'').trim();
+    const reason=String(row[iReason>=0?iReason:0]||'').trim();
+    const shift=String(row[iShift>=0?iShift:0]||'16:00-24:00').trim();
+    if(names.length)names.forEach(wn=>S.doubleShifts.push({date:ds,team,workerName:wn,role,reason,shift,hours:16}));
+    else S.doubleShifts.push({date:ds,team,workerName:'—',role,reason,shift,hours:16});
+  }
+}
+
+function parseAiSheet(ws){
+  const rows=XLSX.utils.sheet_to_json(ws,{header:1,defval:''});
+  if(rows.length<3)return;
+  let hdrIdx=1;
+  for(let i=0;i<Math.min(rows.length,5);i++){const r=rows[i].map(String);if(r.some(v=>v.includes('성명')||v.includes('이름'))){hdrIdx=i;break;}}
+  const hdr=rows[hdrIdx].map(String);
+  const ci=(terms)=>{const t=Array.isArray(terms)?terms:[terms];return hdr.findIndex(v=>t.some(k=>v.includes(k)));};
+  const iName=ci(['이름','성명']),iTeam=ci(['반']),iRole=ci(['직책','직무']);
+  const iMonth=ci(['월']),iDev=ci(['편차']),iVerdict=ci(['판정','편차수준']),iRec=ci(['권고']);
+  if(iName<0||iDev<0)return;
+  S.aiAlerts=[];
+  for(let r=hdrIdx+1;r<rows.length;r++){
+    const row=rows[r];if(!row[iName])continue;
+    const rawMonth=row[iMonth>=0?iMonth:0];
+    const monthStr=typeof rawMonth==='number'?rawMonth+'월':String(rawMonth||'').trim();
+    S.aiAlerts.push({name:String(row[iName]||'').trim(),team:String(row[iTeam>=0?iTeam:0]||'').replace(/반/,'').trim(),role:String(row[iRole>=0?iRole:0]||'').trim(),month:monthStr,deviation:parseFloat(row[iDev])||0,verdict:String(row[iVerdict>=0?iVerdict:0]||'주의').trim(),recommendation:String(row[iRec>=0?iRec:0]||'스케줄 조정 검토').trim()});
+  }
+  S.aiAlerts.sort((a,b)=>Math.abs(b.deviation)-Math.abs(a.deviation));
+}
+
+function showUploadOk(name){
+  document.getElementById('upload-result').style.display='';
+  document.getElementById('upload-err').style.display='none';
+  document.getElementById('res-filename').textContent=name;
+  document.getElementById('res-summary').textContent=`${S.workers.length}명 · 2교대 ${S.doubleShifts.length}건 · AI ${S.aiAlerts.length}건`;
+  document.getElementById('data-source-lbl').textContent='엑셀 연동 중';
+}
+function showUploadErr(msg){document.getElementById('upload-err').style.display='';document.getElementById('err-msg').textContent=msg;setTimeout(()=>document.getElementById('upload-err').style.display='none',4000);}
+function clearUpload(){document.getElementById('upload-result').style.display='none';document.getElementById('file-input').value='';document.getElementById('data-source-lbl').textContent='데모 데이터 표시 중';buildDemoData();renderAll();}
+
+// 52시간 기준 히트맵 색상: 절대 월 시간 기준
+function hmColor(monthlyH){
+  if(monthlyH>=MONTHLY_LIMIT)  return'#FECACA'; // 226h↑ — 법적 상한 초과
+  if(monthlyH>=MONTHLY_CAUTION)return'#FED7AA'; // 208h↑ — 주 48h 초과 주의
+  if(monthlyH>MONTHLY_BASE+12) return'#FDE68A'; // 194h↑ — 기준+12h 경고
+  if(monthlyH>=MONTHLY_BASE-6) return'#D1FAE5'; // 176~194h — 정상
+  return'#E9EFEC'; // 기준 미달
+}
+// 52시간 기준 상태 라벨
+function w52Status(monthlyH){
+  const w=monthlyH/WEEKS_PER_MONTH;
+  if(w>=WEEKLY_MAX)    return['🔴 법적위반','#991b1b','#fee2e2'];
+  if(w>=WEEKLY_MAX-4)  return['🟠 위험','#9a3412','#ffedd5'];
+  if(w>=WEEKLY_MAX-8)  return['🟡 주의','#92400e','#fef3c7'];
+  return['🟢 정상','#065f46','#d1fae5'];
+}
+
+function renderAll(){renderKPIs();renderHeatmap();renderAiReport();renderSchedule();renderDoubleList();renderBarChart();renderFairness();renderAiTable();renderTeamGrid();renderAnalysis();renderTodayShifts();}
+function renderTodayShifts(){
+  // 오늘(1월1일 기준 day offset)로 각 반의 교대 계산
+  const today=new Date();
+  const base=new Date(2025,0,1);
+  const dayOffset=Math.floor((today-base)/(1000*60*60*24));
+  const shiftName={M:'오전반',A:'오후반',N:'심야반',O:'휴일반'};
+  TEAMS.forEach((t,i)=>{
+    const shift=SHIFT_CYCLE[(dayOffset+OFFSETS[t])%12];
+    const el=document.getElementById('t'+(i+1)+'-lbl');
+    if(el)el.textContent=`${t}반 (${shiftName[shift]})`;
+  });
+}
+
+function renderKPIs(){
+  const workers=S.workers.length?S.workers:buildDefaultWorkers();
+  document.getElementById('kpi-total').textContent=workers.length||24;
+  // 52h 초과 위험자: 해당 월 기준 226h 이상
+  const m=S.month-1;
+  const overLimit=workers.filter(w=>{const h=S.monthlyHours[`${w.name}_${w.team}`];return h&&h[m]>=MONTHLY_LIMIT;}).length;
+  const nearLimit=workers.filter(w=>{const h=S.monthlyHours[`${w.name}_${w.team}`];return h&&h[m]>=MONTHLY_CAUTION&&h[m]<MONTHLY_LIMIT;}).length;
+  document.getElementById('kpi-alerts').textContent=overLimit||'0';
+  document.getElementById('badge-alert-cnt').textContent=S.aiAlerts.length+'건';
+  // 준수율
+  const total52=workers.length,ok52=workers.filter(w=>{const h=S.monthlyHours[`${w.name}_${w.team}`];return !h||h[m]<MONTHLY_CAUTION;}).length;
+  const rate=Math.round(ok52/total52*100);
+  document.getElementById('kpi-compliance-val').textContent=rate+'%';
+  document.getElementById('kpi-compliance-bar').style.width=rate+'%';
+  document.getElementById('kpi-compliance-bar').style.background=rate>=90?'#006b57':rate>=75?'#F79009':'#D92D20';
+  document.getElementById('kpi-near').textContent=nearLimit;
+}
+
+function renderHeatmap(){
+  const m=S.month-1,daysInM=new Date(2025,S.month,0).getDate(),WD=['일','월','화','수','목','금','토'];
+  document.getElementById('hm-month-lbl').textContent=MONTH_KR[m];
+  let hh='<tr><th class="sticky-col" style="min-width:120px;font-size:10px;">이름</th>';
+  for(let i=1;i<=daysInM;i++){const wd=new Date(2025,S.month-1,i).getDay();hh+=`<th style="min-width:22px;text-align:center;padding:2px 1px;font-size:9px;${wd===0?'color:#D92D20':wd===6?'color:#185eb0':''}">${i}</th>`;}
+  hh+='<th style="text-align:center;min-width:44px;border-left:1px solid #e0e8e2;">합계</th></tr>';
+  document.getElementById('heatmap-head').innerHTML=hh;
+  const workers=S.workers.length?S.workers:buildDefaultWorkers();
+  let prevTeam='',bh='';
+  workers.forEach(w=>{
+    if(w.team!==prevTeam){prevTeam=w.team;bh+=`<tr style="background:#e9efeb;"><td class="sticky-col" colspan="${daysInM+2}" style="font-size:10px;font-weight:900;color:#006b57;padding:4px 10px;background:#e9efeb;">${w.team}반</td></tr>`;}
+    const key=`${w.name}_${w.team}`,hrs=S.monthlyHours[key],monthHrs=hrs?hrs[m]:MONTHLY_BASE;
+    const wklyEq=(monthHrs/WEEKS_PER_MONTH).toFixed(1);
+    const [stLbl,stTxt,stBg]=w52Status(monthHrs);
+    const totalClr=monthHrs>=MONTHLY_LIMIT?'#D92D20':monthHrs>=MONTHLY_CAUTION?'#F79009':'#006b57';
+    bh+=`<tr><td class="sticky-col" onclick="showWorkerDoubles('${w.name}','${w.team}')" style="background:#fff;padding:5px 8px;cursor:pointer;" title="${w.name} 2교대 내역 보기"><div style="display:flex;align-items:center;gap:6px;"><div style="width:18px;height:18px;border-radius:4px;background:#e9efeb;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:900;color:#006b57;">${w.team}</div><div><p style="font-size:11px;font-weight:700;color:#006b57;text-decoration:underline;text-decoration-style:dotted;">${w.name}</p><p style="font-size:9px;color:#6d7a74;">${w.role}</p></div></div></td>`;
+    for(let d=1;d<=daysInM;d++){
+      const shift=SHIFT_CYCLE[(d+OFFSETS[w.team]-1)%12];
+      const ds=`2025-${String(S.month).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+      const isDouble=S.doubleShifts.some(x=>x.date===ds&&x.team===w.team&&x.workerName===w.name);
+      const isOT=S.overtimes.some(x=>x.date===ds&&x.team===w.team&&x.workerName===w.name);
+      const lbl=isDouble?'★':isOT?'+':SHIFT_LBL[shift];
+      const cellBg=isDouble?'#FFF2CC':isOT?'#EDE9FE':hmColor(monthHrs);
+      const txtClr=isDouble?'#92400e':isOT?'#5b21b6':shift==='M'?'#0369a1':shift==='A'?'#1d4ed8':shift==='N'?'#4338ca':'#9ca3af';
+      bh+=`<td style="padding:2px 1px;"><div class="hm-cell" style="height:20px;border-radius:3px;background:${cellBg};display:flex;align-items:center;justify-content:center;"><span style="font-size:7px;font-weight:900;color:${txtClr};letter-spacing:-0.3px;">${lbl}</span></div></td>`;
+    }
+    bh+=`<td style="text-align:center;border-left:1px solid #e0e8e2;padding:2px 6px;min-width:80px;">
+      <span style="font-family:monospace;font-size:11px;font-weight:900;color:${totalClr};">${monthHrs}h</span>
+      <span style="font-size:9px;padding:1px 5px;border-radius:8px;background:${stBg};color:${stTxt};margin-left:3px;">${wklyEq}h/주</span>
+    </td></tr>`;
+  });
+  document.getElementById('heatmap-body').innerHTML=bh;
+}
+
+function renderAiReport(){
+  const panel=document.getElementById('ai-report-panel');
+  if(!S.aiAlerts.length){panel.innerHTML='<p style="font-size:11px;color:#6d7a74;text-align:center;padding:12px 0;">AI 권고 없음</p>';return;}
+  panel.innerHTML=S.aiAlerts.slice(0,5).map(a=>{const c=a.verdict==='심각',over=a.overBase||0,sign=over>=0?'+':'';return`<div class="alert-item ${c?'alert-crit':'alert-warn'}"><div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px;"><span style="font-size:9px;font-weight:900;padding:2px 6px;border-radius:4px;background:${c?'#D92D20':'#F79009'};color:#fff;">${c?'🔴 심각':'🟡 주의'}</span><span style="font-family:monospace;font-size:11px;font-weight:900;color:${c?'#D92D20':'#F79009'}">${sign}${over}h</span></div><p style="font-size:11px;font-weight:700;">${a.name} (${a.team}반) · ${a.month}</p><p style="font-size:10px;color:#6d7a74;">${a.recommendation}</p></div>`;}).join('');
+}
+
+function renderSchedule(){
+  const m=S.month,daysInM=new Date(2025,m,0).getDate(),WDL=['일','월','화','수','목','금','토'];
+  document.getElementById('sc-mlabel').textContent=`2025-${String(m).padStart(2,'0')}`;
+  document.getElementById('ov-mlabel').textContent=`2025-${String(m).padStart(2,'0')}`;
+  let hh='<tr style="background:#eff5f1;"><th class="sticky-col" style="min-width:120px;font-size:10px;">팀/근무자</th>';
+  for(let i=1;i<=daysInM;i++){const wd=new Date(2025,m-1,i).getDay();hh+=`<th style="min-width:26px;text-align:center;padding:2px 1px;${wd===0?'color:#D92D20;background:#fff5f5':wd===6?'color:#185eb0;':''}"><div style="font-size:9px;">${WDL[wd]}</div><div style="font-size:11px;font-weight:900;">${i}</div></th>`;}
+  hh+='</tr>';
+  document.getElementById('sc-head').innerHTML=hh;
+  const workers=S.workers.length?S.workers:buildDefaultWorkers(),filter=S.teamFilter;
+  let prevTeam='',bh='';
+  workers.forEach(w=>{
+    if(filter!=='all'&&w.team!==filter)return;
+    if(w.team!==prevTeam){prevTeam=w.team;bh+=`<tr style="background:#e9efeb;"><td class="sticky-col" colspan="${daysInM+1}" style="font-size:10px;font-weight:900;color:#006b57;padding:4px 10px;background:#e9efeb;">${w.team}반</td></tr>`;}
+    bh+=`<tr><td class="sticky-col" style="background:#fff;padding:6px 8px;"><p style="font-size:11px;font-weight:700;">${w.name}</p><p style="font-size:9px;color:#6d7a74;">${w.role}</p></td>`;
+    for(let d=1;d<=daysInM;d++){
+      const cycle=(d+OFFSETS[w.team]-1)%12,shift=SHIFT_CYCLE[cycle];
+      const ds=`2025-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+      const isDouble=S.doubleShifts.some(x=>x.date===ds&&x.team===w.team&&x.workerName===w.name);
+      const bg=isDouble?'background:#FFF2CC;border-left:2px solid #f6d860':SHIFT_BG[shift];
+      bh+=`<td style="padding:2px 1px;height:32px;text-align:center;vertical-align:middle;${bg};">`;
+      if(isDouble)bh+=`<span style="font-size:8px;font-weight:900;color:#92400e;">★2</span>`;
+      else if(shift!=='O')bh+=`<span style="font-size:9px;font-weight:600;opacity:.55;">${SHIFT_LBL[shift]}</span>`;
+      bh+='</td>';
+    }
+    bh+='</tr>';
+  });
+  document.getElementById('sc-body').innerHTML=bh;
+}
+
+function renderDoubleList(){
+  const m=String(S.month).padStart(2,'0'),filtered=S.doubleShifts.filter(d=>d.date&&d.date.startsWith(`2025-${m}`));
+  document.getElementById('double-cnt-lbl').textContent=`${filtered.length}건 (${S.month}월)`;
+  const body=document.getElementById('double-body');
+  if(!filtered.length){body.innerHTML='<tr><td colspan="6" style="text-align:center;padding:18px;font-size:11px;color:#6d7a74;">이번 달 2교대 특근 없음</td></tr>';return;}
+  body.innerHTML=filtered.map(d=>`<tr><td style="font-family:monospace;font-size:11px;">${d.date}</td><td><span class="tag tag-green">${d.team}반</span></td><td style="font-weight:700;">${d.workerName||'—'}</td><td style="color:#6d7a74;">${d.role||'—'}</td><td style="color:#6d7a74;">${d.reason||'—'}</td><td style="font-family:monospace;font-weight:900;">${d.hours||16}h</td></tr>`).join('');
+}
+
+function renderBarChart(){
+  const area=document.getElementById('bar-area');
+  if(!S.aiAlerts.length){area.innerHTML='<p style="width:100%;text-align:center;font-size:12px;color:#6d7a74;align-self:center;">데이터 없음</p>';return;}
+  const top=S.aiAlerts.slice(0,16),maxDev=Math.max(...top.map(a=>Math.abs(a.deviation)),1);
+  area.innerHTML=top.map(a=>{const pct=Math.min(98,Math.round(Math.abs(a.deviation)/maxDev*100)),clr=Math.abs(a.deviation)>=16?'#D92D20':Math.abs(a.deviation)>=8?'#F79009':'#12B76A',sign=a.deviation>0?'+':'';return`<div class="bar-item" title="${a.name} ${sign}${a.deviation}h"><div class="bar-fill" style="height:${pct}%;background:${clr};"></div><span class="bar-lbl">${a.name}</span></div>`;}).join('');
+}
+
+function renderFairness(){
+  const list=document.getElementById('fairness-list'),counts={};
+  S.doubleShifts.forEach(d=>{if(!d.workerName)return;const k=`${d.workerName}|${d.team}`;counts[k]=(counts[k]||0)+1;});
+  const sorted=Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,7);
+  if(!sorted.length){list.innerHTML='<p style="font-size:11px;color:#6d7a74;text-align:center;padding:20px 0;">데이터 없음</p>';return;}
+  const maxCnt=sorted[0][1];
+  list.innerHTML=sorted.map(([k,cnt])=>{const[name]=k.split('|'),pct=Math.round(cnt/maxCnt*100),clr=pct>=80?'#D92D20':pct>=50?'#F79009':'#006b57';return`<div class="fair-item"><div class="fair-avatar">${name[0]}</div><div class="fair-bar-wrap"><div style="display:flex;justify-content:space-between;font-size:11px;"><span style="font-weight:700;">${name}</span><span style="font-family:monospace;font-weight:900;color:${clr};">${cnt}회</span></div><div class="fair-bar-bg"><div class="fair-bar-fill" style="width:${pct}%;background:${clr};"></div></div></div></div>`;}).join('');
+}
+
+function renderAiTable(){
+  const tbody=document.getElementById('ai-tbl-body');
+  document.getElementById('ai-tbl-subtitle').textContent=S.aiAlerts.length?`총 ${S.aiAlerts.length}건 (주 48h 이상 초과)`:'';
+  if(!S.aiAlerts.length){tbody.innerHTML='<tr><td colspan="6" style="text-align:center;padding:36px;color:#6d7a74;">모든 근무자 주 52시간 이내 — 이상 없음 ✅</td></tr>';return;}
+  tbody.innerHTML=S.aiAlerts.slice(0,30).map(a=>{
+    const c=a.verdict==='심각';
+    const limitPct=Math.min(100,Math.round(a.weeklyEquiv/WEEKLY_MAX*100));
+    const barClr=c?'#D92D20':'#F79009';
+    return`<tr class="ai-row">
+      <td><p style="font-weight:700;">${a.name} <span style="font-weight:400;color:#6d7a74;">(${a.month})</span></p><p style="font-size:10px;color:#6d7a74;">${a.team}반 · ${a.role}</p></td>
+      <td style="font-family:monospace;font-weight:900;color:${barClr}">${a.monthlyHours}h</td>
+      <td>
+        <div style="display:flex;align-items:center;gap:5px;">
+          <span style="font-family:monospace;font-weight:900;font-size:12px;color:${barClr};">${a.weeklyEquiv}h/주</span>
+        </div>
+        <div style="background:#dee4e0;height:4px;border-radius:9px;overflow:hidden;width:80px;margin-top:3px;">
+          <div style="width:${limitPct}%;height:100%;background:${barClr};border-radius:9px;"></div>
+        </div>
+        <div style="font-size:9px;color:#6d7a74;margin-top:1px;">한도 ${limitPct}% 사용</div>
+      </td>
+      <td><span class="verdict-badge" style="background:${c?'rgba(217,45,32,.1)':'rgba(247,144,9,.1)'};color:${barClr}">${c?'🔴 법적위반':'🟡 주의'}</span></td>
+      <td style="color:#6d7a74;font-size:11px;">${a.recommendation}</td>
+      <td style="text-align:center;"><button class="btn-sm">적용</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function renderTeamGrid(){
+  const workers=S.workers.length?S.workers:buildDefaultWorkers();
+  document.getElementById('team-sub').textContent=`총 4개조 ${workers.length}명`;
+  const TL={A:'오전 운영중',B:'휴일',C:'심야 준비',D:'오후 진행'};
+  const m=S.month-1;
+  document.getElementById('team-grid').innerHTML=TEAMS.map(t=>{
+    const tw=workers.filter(w=>w.team===t);
+    const rows=tw.map(w=>{
+      const key=`${w.name}_${w.team}`,hrs=S.monthlyHours[key],mh=hrs?hrs[m]:168;
+      const allHrs=hrs?hrs.filter(h=>h>0):[],avg=allHrs.length?allHrs.reduce((a,b)=>a+b,0)/allHrs.length:168;
+      const fat=Math.min(99,Math.max(5,Math.round(50+(mh-avg)/24*50))),fc=fat>=70?'#D92D20':fat>=45?'#F79009':'#12B76A';
+      return`<tr onclick="openProfile('${w.name}','${w.role}','${w.team}',${fat},${mh})" style="cursor:pointer;border-bottom:1px solid #f0f5f2;"><td style="padding:8px 12px;"><div style="display:flex;align-items:center;gap:8px;"><div style="width:28px;height:28px;border-radius:8px;background:#e9efeb;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;color:#006b57;">${w.name[0]}</div><div><p style="font-size:12px;font-weight:700;">${w.name}</p><p style="font-size:9px;color:#6d7a74;">${w.role}</p></div></div></td><td style="padding:8px 12px;text-align:right;font-family:monospace;font-weight:900;font-size:11px;color:${fc};">${fat}%</td></tr>`;
+    }).join('');
+    return`<div class="team-card"><div class="team-card-hdr"><div style="display:flex;align-items:center;"><span class="team-stripe" style="background:${TEAM_CLR[t]};"></span><h3 style="font-size:15px;font-weight:900;">${t}반</h3></div><span class="team-badge">${TL[t]}</span></div><table style="width:100%;border-collapse:collapse;"><thead><tr style="background:#eff5f1;font-size:9px;color:#6d7a74;border-bottom:1px solid #e0e8e2;"><th style="padding:5px 12px;font-weight:700;">성명 / 직무</th><th style="padding:5px 12px;font-weight:700;text-align:right;">피로도</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  }).join('');
+}
+
+function switchView(name){
+  document.querySelectorAll('.view').forEach(v=>{v.style.display='none';v.classList.remove('active');});
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  const t=document.getElementById('view-'+name);if(t){t.style.display='flex';t.classList.add('active');}
+  const nb=document.getElementById('nav-'+name);if(nb)nb.classList.add('active');
+}
+function changeMonth(d){S.month=Math.max(1,Math.min(12,S.month+d));syncMonthDropdown();renderHeatmap();renderSchedule();renderDoubleList();if(_openPanelWorker)showWorkerDoubles(_openPanelWorker.name,_openPanelWorker.team);}
+function onSelectYearMonth(){
+  const m=parseInt(document.getElementById('sel-month').value);
+  S.month=m;
+  const lbl=document.getElementById('ov-mlabel');
+  if(lbl)lbl.textContent=document.getElementById('sel-year').value+'-'+String(m).padStart(2,'0');
+  renderHeatmap();renderSchedule();renderDoubleList();
+  if(_openPanelWorker)showWorkerDoubles(_openPanelWorker.name,_openPanelWorker.team);
+}
+function syncMonthDropdown(){
+  const sm=document.getElementById('sel-month');if(sm)sm.value=S.month;
+  const lbl=document.getElementById('ov-mlabel');
+  if(lbl){const yr=document.getElementById('sel-year');lbl.textContent=(yr?yr.value:'2025')+'-'+String(S.month).padStart(2,'0');}
+}
+function filterTeam(team){
+  S.teamFilter=team;
+  document.querySelectorAll('.tf-btn').forEach(b=>b.classList.remove('active'));
+  const label=team==='all'?'전체':team+'반';
+  const active=[...document.querySelectorAll('.tf-btn')].find(b=>b.textContent.trim()===label);
+  if(active)active.classList.add('active');
+  renderSchedule();
+}
+function openProfile(name,role,team,fat,monthHrs){
+  const f=fat||20,h=monthHrs||164;
+  document.getElementById('m-avatar').textContent=name[0];
+  document.getElementById('m-name').textContent=name;
+  document.getElementById('m-role').textContent=`${team}반 · ${role}`;
+  document.getElementById('m-fatigue').textContent=f+'%';
+  const fl=document.getElementById('m-fatigue-lbl');
+  fl.textContent=f>=70?'위험':f>=45?'주의':'양호';
+  fl.style.background=f>=70?'#fee2e2':f>=45?'#fef3c7':'#d1fae5';
+  fl.style.color=f>=70?'#991b1b':f>=45?'#92400e':'#065f46';
+  document.getElementById('m-hours').textContent=`${h}h / 176h`;
+  document.getElementById('m-hbar').style.width=Math.min(100,Math.round(h/176*100))+'%';
+  document.getElementById('m-note').textContent=f>=70?'⚠ AI 권고: 다음 2교대 배정에서 우선 제외':'현 스케줄 유지 중 — AI 이상 없음';
+  const dRecs=S.doubleShifts.filter(d=>d.workerName===name).slice(-3).reverse();
+  document.getElementById('m-records').innerHTML=dRecs.length?dRecs.map(d=>`<div style="display:flex;align-items:center;gap:6px;padding:5px 8px;background:#FFF2CC;border-radius:8px;margin-bottom:4px;"><span style="font-size:10px;font-family:monospace;font-weight:700;">${d.date}</span><span style="font-size:10px;color:#92400e;">2교대 — ${d.reason}</span></div>`).join(''):'<p style="font-size:11px;color:#6d7a74;">최근 2교대 특근 없음</p>';
+  document.getElementById('profileModal').classList.add('open');
+}
+function closeModal(){document.getElementById('profileModal').classList.remove('open');}
+document.getElementById('profileModal').addEventListener('click',e=>{if(e.target===e.currentTarget)closeModal();});
+
+/* ANALYSIS */
+let REC_TEAM=null;
+
+function renderHoursTable(){
+  const workers=S.workers.length?S.workers:buildDefaultWorkers();
+  const sortKey=document.getElementById('hours-sort')?.value||'w52';
+  const stats=workers.map(w=>{
+    const key=`${w.name}_${w.team}`,hrs=S.monthlyHours[key]||Array(12).fill(MONTHLY_BASE);
+    const validHrs=hrs.filter(h=>h>0),total=validHrs.reduce((a,b)=>a+b,0),avg=validHrs.length?total/validHrs.length:MONTHLY_BASE;
+    const maxMonthH=Math.max(...hrs);
+    const maxWeekly=+(maxMonthH/WEEKS_PER_MONTH).toFixed(1);
+    const doubleCount=S.doubleShifts.filter(d=>d.workerName===w.name&&d.team===w.team).length;
+    const overCnt=hrs.filter(h=>h>=MONTHLY_CAUTION).length;
+    const violateCnt=hrs.filter(h=>h>=MONTHLY_LIMIT).length;
+    return{...w,hrs,total,avg,maxMonthH,maxWeekly,doubleCount,overCnt,violateCnt};
+  });
+  if(sortKey==='w52')   stats.sort((a,b)=>b.maxWeekly-a.maxWeekly);
+  if(sortKey==='total') stats.sort((a,b)=>b.total-a.total);
+  if(sortKey==='double')stats.sort((a,b)=>b.doubleCount-a.doubleCount);
+  if(sortKey==='team')  stats.sort((a,b)=>a.team.localeCompare(b.team)||b.maxWeekly-a.maxWeekly);
+  const rows=stats.map(s=>{
+    const rowBg=s.violateCnt>0?'#FFF5F5':s.overCnt>0?'#FFFBEB':'';
+    const spark=s.hrs.map((h,mi)=>{
+      const pct=h>0?Math.round(h/MONTHLY_LIMIT*100):0;
+      const bc=h>=MONTHLY_LIMIT?'#FCA5A5':h>=MONTHLY_CAUTION?'#FCD34D':h>=MONTHLY_BASE?'#6EE7B7':'#93C5FD';
+      return`<div class="spark-bar" title="${MONTH_KR[mi]}: ${h}h (주${(h/WEEKS_PER_MONTH).toFixed(1)}h)" style="height:${Math.min(100,pct)}%;min-height:${h>0?2:0}px;background:${bc};"></div>`;
+    }).join('');
+    const [stLbl,stTxt,stBg]=w52Status(s.maxMonthH);
+    const limitUsePct=Math.min(100,Math.round(s.maxWeekly/WEEKLY_MAX*100));
+    return`<tr style="border-bottom:1px solid #f0f5f2;${rowBg?'background:'+rowBg:''}">
+      <td class="sticky-col" style="background:${rowBg||'#fff'};padding:6px 10px;"><div style="display:flex;align-items:center;gap:7px;"><div style="width:20px;height:20px;border-radius:5px;background:${TEAM_CLR[s.team]}22;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:900;color:${TEAM_CLR[s.team]};">${s.team}</div><span style="font-weight:700;">${s.name}</span></div></td>
+      <td style="text-align:center;"><span style="font-size:10px;font-weight:900;color:${TEAM_CLR[s.team]};">${s.team}반</span></td>
+      <td style="color:#6d7a74;">${s.role}</td>
+      <td><div class="spark-wrap">${spark}</div><div style="font-size:8px;color:#9ca3af;margin-top:1px;">226h=52h/주 한도</div></td>
+      <td style="text-align:right;font-family:monospace;font-weight:900;">${s.total}h</td>
+      <td style="text-align:right;">
+        <span style="font-family:monospace;font-weight:900;color:${stTxt};">${s.maxWeekly}h/주</span>
+        <div style="background:#dee4e0;height:4px;border-radius:9px;overflow:hidden;width:60px;margin-top:2px;margin-left:auto;">
+          <div style="width:${limitUsePct}%;height:100%;background:${stTxt};border-radius:9px;"></div>
+        </div>
+        <div style="font-size:8px;color:#9ca3af;text-align:right;">한도 ${limitUsePct}%</div>
+      </td>
+      <td style="text-align:center;font-weight:900;color:${s.doubleCount>3?'#D92D20':s.doubleCount>1?'#F79009':'#6d7a74'};">${s.doubleCount}회</td>
+      <td style="text-align:center;">
+        ${s.violateCnt>0?`<span style="font-size:9px;background:#fee2e2;color:#991b1b;padding:2px 6px;border-radius:10px;font-weight:900;">52h↑ ${s.violateCnt}개월</span>`:''}
+        ${s.overCnt>0&&!s.violateCnt?`<span style="font-size:9px;background:#fef3c7;color:#92400e;padding:2px 6px;border-radius:10px;font-weight:900;">48h↑ ${s.overCnt}개월</span>`:''}
+        ${s.overCnt===0?`<span style="font-size:9px;background:#d1fae5;color:#065f46;padding:2px 6px;border-radius:10px;font-weight:900;">✅ 준수</span>`:''}
+      </td>
+      <td style="text-align:center;"><span style="font-size:9px;font-weight:900;padding:2px 6px;border-radius:5px;background:${stBg};color:${stTxt};">${stLbl}</span></td>
+    </tr>`;
+  }).join('');
+  document.getElementById('hours-tbody').innerHTML=rows||'<tr><td colspan="10" style="text-align:center;padding:28px;color:#6d7a74;">데이터 없음</td></tr>';
+}
+
+function setRecTeam(team){
+  REC_TEAM=team;
+  document.querySelectorAll('.rec-team-btn').forEach(b=>{b.style.background='';b.style.color='';b.style.borderColor='';});
+  const btn=document.getElementById('rbt-'+team);
+  if(btn){btn.style.background='#006b57';btn.style.color='#fff';btn.style.borderColor='#006b57';}
+  renderRecommendation();
+}
+
+function renderRecommendation(){
+  if(!REC_TEAM)return;
+  const monVal=parseInt(document.getElementById('rec-month')?.value||'0');
+  const roleFilter=document.getElementById('rec-role')?.value||'';
+  const workers=S.workers.length?S.workers:buildDefaultWorkers();
+  const getHours=(w,mi)=>{const hrs=S.monthlyHours[`${w.name}_${w.team}`]||Array(12).fill(168);if(mi>=0)return hrs[mi]||0;return hrs.filter(h=>h>0).reduce((a,b)=>a+b,0)/(hrs.filter(h=>h>0).length||1);};
+  const teamAvg={};
+  TEAMS.forEach(t=>{const tw=workers.filter(w=>w.team===t),avgs=tw.map(w=>getHours(w,monVal>0?monVal-1:-1));teamAvg[t]=avgs.length?avgs.reduce((a,b)=>a+b,0)/avgs.length:168;});
+  let candidates=workers.filter(w=>w.team!==REC_TEAM);
+  if(roleFilter)candidates=candidates.filter(w=>w.role===roleFilter);
+  const scored=candidates.map(w=>{
+    const h=getHours(w,monVal>0?monVal-1:-1),ta=teamAvg[w.team]||168,devFromTeam=h-ta;
+    const doubleCount=S.doubleShifts.filter(d=>d.workerName===w.name&&d.team===w.team).length;
+    return{...w,h,devFromTeam,doubleCount,score:devFromTeam+doubleCount*8};
+  }).sort((a,b)=>a.score-b.score);
+  const periodLabel=monVal>0?MONTH_KR[monVal-1]+' 기준':'연간 전체 기준';
+  document.getElementById('rec-title').textContent=`${REC_TEAM}반 지원 추천 — ${periodLabel}`;
+  document.getElementById('rec-meta').textContent=`후보 ${scored.length}명`;
+  if(!scored.length){document.getElementById('rec-list').innerHTML='<div style="padding:36px;text-align:center;color:#6d7a74;font-size:12px;">조건에 맞는 후보자가 없습니다</div>';return;}
+  const maxScore=Math.max(...scored.map(s=>Math.abs(s.score)),1);
+  const list=scored.map((s,idx)=>{
+    const rank=idx+1,isTop=rank<=3,devSign=s.devFromTeam>=0?'+':'';
+    const devClr=s.devFromTeam<=-8?'#059669':s.devFromTeam>=8?'#D92D20':'#6d7a74';
+    const capacityPct=Math.max(0,Math.min(100,Math.round((maxScore-s.score)/(maxScore+1)*100)));
+    const rankEmoji=rank===1?'🥇':rank===2?'🥈':rank===3?'🥉':rank+'위';
+    const reasons=[];
+    if(s.devFromTeam<=-8)reasons.push(`팀 평균 ${Math.abs(Math.round(s.devFromTeam))}h 미만 ✓`);
+    else if(s.devFromTeam>=8)reasons.push(`팀 평균 ${Math.round(s.devFromTeam)}h 초과 △`);
+    else reasons.push('누적 시간 균형 ✓');
+    if(s.doubleCount===0)reasons.push('2교대 이력 없음 ✓');
+    else if(s.doubleCount<=2)reasons.push(`2교대 ${s.doubleCount}회 ✓`);
+    else reasons.push(`2교대 ${s.doubleCount}회 △`);
+    return`<div class="rec-item" style="${isTop?'background:#f8fffe;':''}">
+      <div class="rec-rank" style="font-size:${rank<=3?'18':'11'}px;">${rankEmoji}</div>
+      <div class="rec-info">
+        <div class="rec-name-row">
+          <span class="rec-name">${s.name}</span>
+          <span class="rec-team-badge" style="background:${TEAM_CLR[s.team]}18;color:${TEAM_CLR[s.team]};">${s.team}반</span>
+          <span class="rec-role">${s.role}</span>
+          <span style="margin-left:auto;font-family:monospace;font-size:11px;font-weight:900;color:${devClr};">${devSign}${Math.round(s.devFromTeam)}h</span>
+        </div>
+        <div class="rec-tags">${reasons.map(r=>`<span class="rec-tag">${r}</span>`).join('')}</div>
+        <div class="rec-bar-row">
+          <span style="font-size:9px;color:#6d7a74;white-space:nowrap;">배정 적합도</span>
+          <div class="rec-bar-bg"><div class="rec-bar-fill" style="width:${capacityPct}%;"></div></div>
+          <span style="font-family:monospace;font-size:10px;font-weight:900;color:#006b57;">${capacityPct}%</span>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+  document.getElementById('rec-list').innerHTML=list;
+}
+
+function renderAnalysis(){renderHoursTable();if(REC_TEAM)renderRecommendation();}
+function buildDefaultWorkers(){return TEAMS.flatMap(t=>DEMO_NAMES[t].map((name,mi)=>({name,team:t,role:ROLES[mi]})));}
+
+let _openPanelWorker = null;
+let _openPanelTab = 'double';
+
+function wdpTab(tab){
+  _openPanelTab=tab;
+  document.getElementById('wdp-tbl-double').style.display=tab==='double'?'':'none';
+  document.getElementById('wdp-tbl-ot').style.display=tab==='ot'?'':'none';
+  document.getElementById('wdp-tab-double').style.background=tab==='double'?'#006b57':'#f5f5f5';
+  document.getElementById('wdp-tab-double').style.color=tab==='double'?'#fff':'#6d7a74';
+  document.getElementById('wdp-tab-ot').style.background=tab==='ot'?'#5b21b6':'#f5f5f5';
+  document.getElementById('wdp-tab-ot').style.color=tab==='ot'?'#fff':'#6d7a74';
+  if(_openPanelWorker) _renderPanelSummary(_openPanelWorker.name, _openPanelWorker.team);
+}
+
+function _renderPanelSummary(name, team){
+  const monthStr=`2025-${String(S.month).padStart(2,'0')}`;
+  const WD=['일','월','화','수','목','금','토'];
+  const rowHtml=(d,i,accentBg,accentFg)=>{
+    const dt=new Date(d.date),wd=WD[dt.getDay()],isWknd=dt.getDay()===0||dt.getDay()===6;
+    return`<tr style="border-bottom:1px solid #f0f5f2;${i%2?'background:#fafcfa':''}">
+      <td style="padding:6px 14px;font-family:monospace;font-size:11px;">${d.date}</td>
+      <td style="padding:6px 14px;font-size:11px;font-weight:700;color:${isWknd?'#D92D20':'#3d4945'};text-align:center;">${wd}</td>
+      <td style="padding:6px 14px;text-align:center;"><span style="background:${accentBg};color:${accentFg};font-size:10px;font-weight:900;padding:2px 8px;border-radius:10px;">${d.team}반</span></td>
+      <td style="padding:6px 14px;color:#6d7a74;font-size:11px;">${d.reason||'—'}</td>
+      <td style="padding:6px 14px;text-align:right;font-family:monospace;font-weight:900;">${d.hours}h</td>
+    </tr>`;
+  };
+  // 2교대
+  const dRecs=S.doubleShifts.filter(d=>d.workerName===name&&d.team===team&&d.date&&d.date.startsWith(monthStr)).sort((a,b)=>a.date.localeCompare(b.date));
+  const dTotalH=dRecs.reduce((s,d)=>s+(d.hours||8),0);
+  const tbody=document.getElementById('wdp-body');
+  tbody.innerHTML=dRecs.length
+    ? dRecs.map((d,i)=>rowHtml(d,i,'#d1fae5','#065f46')).join('')+`<tr style="background:#e9f7f4;font-weight:900;border-top:2px solid #d0ede8;"><td colspan="4" style="padding:6px 14px;font-size:11px;color:#006b57;">합계 — ${dRecs.length}회</td><td style="padding:6px 14px;text-align:right;font-family:monospace;color:#006b57;">${dTotalH}h</td></tr>`
+    : '<tr><td colspan="5" style="text-align:center;padding:16px;color:#6d7a74;font-size:11px;">이 달 2교대 특근 없음</td></tr>';
+  // 잔업
+  const oRecs=S.overtimes.filter(d=>d.workerName===name&&d.team===team&&d.date&&d.date.startsWith(monthStr)).sort((a,b)=>a.date.localeCompare(b.date));
+  const oTotalH=oRecs.reduce((s,d)=>s+(d.hours||1),0);
+  const tbody2=document.getElementById('wdp-body-ot');
+  tbody2.innerHTML=oRecs.length
+    ? oRecs.map((d,i)=>rowHtml(d,i,'#ede9fe','#5b21b6')).join('')+`<tr style="background:#f5f0ff;font-weight:900;border-top:2px solid #ddd6fe;"><td colspan="4" style="padding:6px 14px;font-size:11px;color:#5b21b6;">합계 — ${oRecs.length}회</td><td style="padding:6px 14px;text-align:right;font-family:monospace;color:#5b21b6;">${oTotalH}h</td></tr>`
+    : '<tr><td colspan="5" style="text-align:center;padding:16px;color:#6d7a74;font-size:11px;">이 달 잔업 없음</td></tr>';
+  // 요약 뱃지
+  document.getElementById('wdp-summary').innerHTML=
+    `<span style="background:#d1fae5;color:#065f46;padding:1px 7px;border-radius:8px;font-size:10px;margin-right:4px;">★2교대 ${dRecs.length}회·${dTotalH}h</span>`+
+    `<span style="background:#ede9fe;color:#5b21b6;padding:1px 7px;border-radius:8px;font-size:10px;">＋잔업 ${oRecs.length}회·${oTotalH}h</span>`;
+}
+
+function showWorkerDoubles(name, team) {
+  _openPanelWorker = {name, team};
+  document.getElementById('wdp-name').textContent = `${name} (${team}반) — ${S.month}월 근무 상세`;
+  _renderPanelSummary(name, team);
+  wdpTab(_openPanelTab);
+  document.getElementById('worker-double-panel').style.display = '';
+}
+
+function closeWorkerPanel() {
+  _openPanelWorker = null;
+  document.getElementById('worker-double-panel').style.display = 'none';
+}
+
+function switchDataset(idx){
+  S.datasetIdx=idx;
+  S.month=1;
+  closeWorkerPanel();
+  buildDemoData();
+  renderAll();
+  for(let i=0;i<3;i++){
+    const b=document.getElementById('ds-btn-'+i);
+    if(b){b.style.background=i===idx?'#006b57':'#fff';b.style.color=i===idx?'#fff':'#3d4945';b.style.borderColor=i===idx?'#006b57':'#e0e8e2';}
+  }
+}
+
+buildDemoData();
+renderAll();
+</script>
+
+</body></html>
